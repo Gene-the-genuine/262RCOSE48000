@@ -1,9 +1,22 @@
-# 회기노트 (가칭)
+# 회기노트
 
 상담사가 입력한 회기 기록을 AI가 정리하고, 상담사가 검토해 공유한 내용을 내담자가 링크로 다시 읽으며 실천 과제를 체크하고 다음 상담을 준비하는 웹서비스입니다. 고려대학교 캡스톤 프로젝트(팀 EarlyAIdopter)입니다.
 
 > ⚠️ **시연용 데모입니다. 실제 상담 내용이나 개인 정보를 절대 넣지 마세요.**
 > 비밀번호 암호화, 로그인 확인, 데이터 소유자 확인, 공유 링크 확인 말고는 운영 수준의 보안이나 개인정보 규정 대응이 되어 있지 않습니다. 내담자 링크는 주소를 아는 누구나 열 수 있습니다. 시연은 지어낸 합성 데이터로만 합니다.
+
+## 구현 현황
+
+SPEC.md의 MVP 기능을 모두 구현했습니다.
+
+| 영역 | 내용 |
+|---|---|
+| 상담사 | 회원가입·로그인, 내담자 추가·삭제, 회기 작성(AI 정리 → 검토·수정 → 임시 저장 → 공유 확정), 공유 링크·QR |
+| 내담자 | 로그인 없이 링크로 접속, 공유된 회기 요약 읽기, 실천 과제 체크, 준비 질문 메모 |
+| AI 정리 | 상담 원문 → 상담사용 기록·내담자용 요약·실천 과제·준비 질문 (학교 AI 게이트웨이 또는 OpenAI) |
+| 화면 | 로그인, 회원가입, 상담사 대시보드, 회기 작성/읽기 전용, 내담자 홈, 내담자 회기 상세, 없는 주소 |
+| 점검 | `npm run test:api`로 SPEC 10장 완료 검증 시나리오 전체를 자동 점검 |
+| 배포 | Vercel(서울) + Supabase(서울) |
 
 | 문서 | 내용 |
 |---|---|
@@ -19,8 +32,8 @@
 준비물: **Node.js 22.13 이상** (`node -v`로 확인), Git.
 
 ```bash
-git clone https://github.com/Gene-the-genuine/KU-Capstone-EarlyAIdopter.git
-cd KU-Capstone-EarlyAIdopter
+git clone https://github.com/Gene-the-genuine/262RCOSE48000.git
+cd 262RCOSE48000
 npm install
 cp .env.example .env.local     # 그다음 .env.local 의 빈 값을 채웁니다 (아래 3장)
 npm run dev                    # http://localhost:3000
@@ -78,7 +91,7 @@ npm run test:api     # SPEC 10장 "완료 검증 시나리오"를 API로 그대�
     │   ├── types.ts         API 응답 타입
     │   ├── schemas.ts       입력 규칙 (글자 수 제한, 오류 문구)
     │   ├── format.ts        날짜 표시 (2026-10-20 → 2026.10.20)
-    │   ├── brand.ts         서비스 이름 (가칭 "회기노트" — 여기만 바꾸면 모든 화면이 바뀜)
+    │   ├── brand.ts         서비스 이름 "회기노트" (여기만 바꾸면 모든 화면이 바뀜)
     │   └── utils.ts         cn() (shadcn/ui 용 클래스 합치기)
     └── components/
         ├── ui/              shadcn/ui 컴포넌트 (Button, Dialog …). 목업 모양에 맞춰 조금 고쳐 둠
@@ -114,7 +127,7 @@ npm run test:api     # SPEC 10장 "완료 검증 시나리오"를 API로 그대�
 
 ### 학교 AI 키 (llm.korea.ac.kr)
 
-학교 AI 서비스(BAZE 게이트웨이)는 OpenAI와 같은 방식으로 부를 수 있어서, 키와 주소만 넣으면 코드 변경 없이 동작합니다(2026-10-30 실제 호출로 확인).
+학교 AI 서비스(BAZE 게이트웨이)는 OpenAI와 같은 방식으로 부를 수 있어서, 키와 주소만 넣으면 코드 변경 없이 동작합니다(실제 호출로 확인).
 
 | 항목 | 내용 |
 |---|---|
@@ -165,7 +178,7 @@ counselors 상담사 ─┬─ clients 내담자 ─┬─ sessions 회기 ─�
 
 - `schema.sql` 맨 아래 "변경 기록"에 `alter table …` 문을 추가하고 SQL Editor에서 실행합니다.
 - `src/server/database.types.ts`도 같은 모양으로 고칩니다. 고치지 않으면 빌드할 때 타입 오류로 알려 줍니다.
-- 개발 중이라 데이터를 버려도 되면 `reset.sql` → `schema.sql` → `seed.sql` 순서로 실행해 처음부터 다시 만들 수 있습니다.
+- 데이터를 버려도 되면 `reset.sql` → `schema.sql` → `seed.sql` 순서로 실행해 처음부터 다시 만들 수 있습니다.
 
 ### 보안 구조
 
@@ -210,7 +223,7 @@ delete from public.counselors where username like 'apitest\_%';
 | DB 함수 `save_session` | supabase-js로는 여러 테이블 변경을 한 트랜잭션으로 묶을 수 없어서. "공유 확정은 원자적으로"(SPEC 3-D) |
 | `cacheComponents` 끔 | create-next-app 16.4 기본값은 켜짐. 켜 두면 페이지에서 `cookies()`나 `params`를 `<Suspense>` 밖에서 읽을 때 **빌드 오류**가 나는데, AI 코딩 도구가 만드는 코드 대부분이 이 규칙을 모름. 이 앱은 화면마다 사람별 데이터라 캐시 이득도 거의 없음 |
 | `middleware.ts`가 아니라 `src/proxy.ts` | Next.js 16에서 이름이 바뀜. 화면 이동용 1차 검사일 뿐이고, 데이터 보호는 각 API가 직접 함 |
-| AI 모델 `gpt-6-luna` | 저렴하고(100만 토큰당 입력 $0.10) JSON 구조화 출력을 지원. `gpt-5-mini`/`gpt-5-nano`는 2026-12-11 서비스 종료 예정 |
+| AI 모델 `gpt-6-luna` | 저렴하고(100만 토큰당 입력 $0.10) JSON 구조화 출력을 지원. `gpt-5-mini`/`gpt-5-nano`는 2026-12-11에 서비스 종료 |
 | AI 키는 학교 게이트웨이(BAZE) 추천 | 학생 계정에 매달 크레딧이 나와 팀원 모두 결제 없이 씀. OpenAI와 호출 방식이 같아 주소만 바꾸면 되고, `gpt-6-luna`도 같은 이름으로 제공 |
 | shadcn/ui Radix 기반 | 튜토리얼과 AI 코딩 도구가 가장 많이 아는 형태(`asChild` 등) |
 | Supabase 서울 리전 + Vercel 서울 리전 | 파리 리전에서는 한국에서 DB 요청 1번에 약 0.8초가 걸렸음(측정) |

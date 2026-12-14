@@ -1,16 +1,14 @@
 # DESIGN.md — 화면 디자인 규칙
 
 > 이 문서와 `docs/ui/*.html`은 `docs/SPEC.md`(MVP 구현 명세 v1.0)를 화면으로 옮긴 것이다.
-> 프론트엔드를 구현할 때 **SPEC.md가 기능의 기준, 이 문서가 모양의 기준**이다. 둘이 다르면 SPEC.md를 따른다.
+> 화면을 만들거나 고칠 때 **SPEC.md가 기능의 기준, 이 문서가 모양의 기준**이다. 둘이 다르면 SPEC.md를 따른다.
 
-## 0. AI에게 작업을 맡길 때
+## 0. 목업과 실제 화면
 
-- HTML 파일은 **참고용 목업**이다. 그대로 복사하지 말고 Next.js App Router + shadcn/ui 컴포넌트로 다시 만든다.
-- 예시 프롬프트:
-  > `docs/ui/session-draft.html`을 참고해서 `/counselor/clients/[clientId]/sessions/[sessionId]` 페이지를 만들어줘. 기능은 `docs/SPEC.md` 3장 D와 7장을 따르고, 색·글꼴·컴포넌트는 `docs/DESIGN.md`를 따라줘. 버튼, 입력창, 모달은 shadcn/ui 컴포넌트를 써줘.
+- HTML 파일은 **참고용 목업**이다. 실제 화면은 이 목업을 Next.js App Router + shadcn/ui 컴포넌트로 다시 만든 것이며, 모든 목업이 구현되어 있다(5장 표의 "구현 위치").
 - 목업에는 **여러 상태를 한 화면에 동시에** 그려 둔 곳이 있다(로딩 버튼, 오류 박스, 빈 상태, 저장 완료 문구 등). 실제 구현에서는 조건에 따라 하나만 보여준다. 해당 위치에 `<!-- … 예시 -->` 주석이 있다.
 - 목업의 `<script>`(모달 토글, 가짜 QR)는 미리보기용이다. 실제 구현은 shadcn `Dialog`/`AlertDialog`, `qrcode.react`를 쓴다.
-- 서비스 이름 **"회기노트"는 가칭**이다. 바꾸면 모든 화면에서 함께 바꾼다.
+- 서비스 이름 **"회기노트"**는 `src/lib/brand.ts`의 `SERVICE_NAME` 한 곳에서 정한다. 바꾸면 모든 화면이 함께 바뀐다.
 
 ## 1. 디자인 방향
 
@@ -21,7 +19,7 @@
 
 ## 2. 색상 토큰
 
-> **구현 메모 (2026-10-29 백엔드 작업 중 추가, 2026-10-30 화면 구현하며 갱신)**
+> **구현 메모**
 > 프로젝트는 **Tailwind CSS v4**로 만들어져서, 아래의 `tailwind.config.ts`(v3 방식)와 HSL 변수 대신 `src/app/globals.css`에 같은 색을 이미 넣어 두었습니다.
 > - 클래스 이름은 이 문서에 적힌 그대로 쓰면 됩니다: `bg-canvas`, `text-ink`, `bg-brand`, `hover:bg-brand-hover`, `bg-brand-soft`, `text-draft`, `bg-danger-soft`, `border-brand/30` …
 > - **예외 하나**: 보조 글자색 `text-muted` → **`text-muted-foreground`** 로 쓰세요. shadcn/ui에서 `muted`는 보조 *배경색* 이름이라, `text-muted`로 쓰면 글자가 배경색(거의 흰색)이 됩니다.
@@ -128,16 +126,16 @@ colors: {
 
 ## 5. 화면 목록
 
-| 파일 | 경로 | SPEC | 담당 메모 |
-|---|---|---|---|
-| `login.html` | `/login` | 3-A | 실패 메시지는 로그인 실패 시에만 |
-| `signup.html` | `/signup` | 3-B | 오류 문구 3종 예시, 성공 메시지는 로그인 화면 상단에 |
-| `dashboard.html` | `/counselor` | 3-C | 좌측 280px 목록 + 우측 상세, `md` 미만은 세로 배치. 내담자 추가·삭제 모달 포함 |
-| `session-draft.html` | `/counselor/clients/[clientId]/sessions/[sessionId]` (draft) | 3-D, 7 | 하단 고정 액션 바, 재생성·공유 확인 모달, 로딩·오류 예시 |
-| `session-shared.html` | 같은 경로 (shared) | 3-D | 같은 컴포넌트를 읽기 전용으로. 입력창 대신 텍스트. 공유 링크/QR 모달 |
-| `client-home.html` | `/client/[token]` | 3-E | 반응형. 모바일은 한 줄, `lg`부터 왼쪽 프로필(300px) + 오른쪽 회기 카드 2열. 카드에 요약 첫 줄 + 과제 진행률 |
-| `client-session.html` | `/client/[token]/sessions/[sessionId]` | 3-F | 모바일은 요약 → 과제 → 질문 메모 → 이전/다음 순서. `lg`부터 왼쪽(요약·과제) + 오른쪽(질문 메모) 두 칸 |
-| `client-invalid.html` | 토큰 오류 | 3-E | 이유를 구체적으로 밝히지 않는다 |
+| 파일 | 경로 | SPEC | 구현 위치 (`src/`) | 메모 |
+|---|---|---|---|---|
+| `login.html` | `/login` | 3-A | `app/login/` | 실패 메시지는 로그인 실패 시에만 |
+| `signup.html` | `/signup` | 3-B | `app/signup/` | 오류 문구 3종 예시, 성공 메시지는 로그인 화면 상단에 |
+| `dashboard.html` | `/counselor` | 3-C | `app/counselor/dashboard.tsx` | 좌측 280px 목록 + 우측 상세, `md` 미만은 세로 배치. 내담자 추가·삭제 모달 포함 |
+| `session-draft.html` | `/counselor/clients/[clientId]/sessions/[sessionId]` (draft) | 3-D, 7 | `app/…/sessions/[sessionId]/draft-editor.tsx` | 하단 고정 액션 바, 재생성·공유 확인 모달, 로딩·오류 예시 |
+| `session-shared.html` | 같은 경로 (shared) | 3-D | `app/…/sessions/[sessionId]/shared-view.tsx` | 같은 컴포넌트를 읽기 전용으로. 입력창 대신 텍스트. 공유 링크/QR 모달 |
+| `client-home.html` | `/client/[token]` | 3-E | `app/client/[token]/client-home.tsx` | 반응형. 모바일은 한 줄, `lg`부터 왼쪽 프로필(300px) + 오른쪽 회기 카드 2열. 카드에 요약 첫 줄 + 과제 진행률 |
+| `client-session.html` | `/client/[token]/sessions/[sessionId]` | 3-F | `app/client/[token]/sessions/[sessionId]/client-session.tsx` | 모바일은 요약 → 과제 → 질문 메모 → 이전/다음 순서. `lg`부터 왼쪽(요약·과제) + 오른쪽(질문 메모) 두 칸 |
+| `client-invalid.html` | 토큰 오류 | 3-E | `components/client-shell.tsx` | 이유를 구체적으로 밝히지 않는다 |
 
 ## 6. 레이아웃 규칙
 
