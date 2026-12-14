@@ -177,13 +177,11 @@ counselors 상담사 ─┬─ clients 내담자 ─┬─ sessions 회기 ─�
 
 | 제한 | 영향 | 대응 |
 |---|---|---|
-| 7일 동안 사용이 적으면 **일시정지** | 시연 날 접속 불가 | 대시보드에서 **Resume project**를 누르면 몇 분 안에 복구됩니다(1년 안). 시연 전날 꼭 접속해 확인하세요. 배포 후 아래 자동 ping을 켜면 예방됩니다 |
+| 7일 동안 사용이 적으면 **일시정지** | 시연 날 접속 불가 | 대시보드에서 **Resume project**를 누르면 몇 분 안에 복구됩니다(1년 안). 시연 전날 꼭 접속해 확인하세요 |
 | 자동 백업 없음 | 데이터 복구 불가 | 스키마와 시드는 git에 있고, 데이터는 합성이라 다시 만들면 됩니다 |
 | DB 500MB, 전송량 월 5GB | 텍스트만 저장해서 캡스톤 규모로는 넉넉함 | — |
 | 활성 프로젝트 2개 | 개발용/시연용 DB를 따로 두기 어려움 | 팀 전체가 DB 하나를 같이 씁니다. 테스트 계정은 아래 SQL로 정리하세요 |
 | 직접 DB 연결(5432)은 IPv6 전용 | 학교·집 네트워크에서 psql 등이 안 될 수 있음 | SQL Editor를 쓰세요. 앱은 HTTPS(supabase-js)로 접속해서 상관없습니다 |
-
-**자동 ping 켜기 (배포 후)**: GitHub 저장소 → Settings → Secrets and variables → Actions → Variables → `HEALTH_URL` = `https://<배포주소>/api/health`. 그러면 `.github/workflows/keep-supabase-awake.yml`이 매일 한 번 DB를 조회합니다.
 
 **테스트 계정 정리** (`npm run test:api`가 만든 계정):
 
